@@ -8,6 +8,16 @@ Both apps are written from scratch: SwiftUI on iOS and Kotlin + Jetpack Compose 
 
 ![Peek banner](screenshots/banner.png)
 
+## Download
+
+| What | File | For |
+|---|---|---|
+| Android app, ready to install | [`builds/Peek-1.3-android.apk`](builds/Peek-1.3-android.apk) | Direct install on Android 8.0+ |
+| Android project, with the local sideload key | [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) | Opening the full Gradle project in Android Studio and signing your own builds |
+| iOS app, unsigned | [`builds/Peek-1.3-unsigned.ipa`](builds/Peek-1.3-unsigned.ipa) | Re-signing with Sideloadly, AltStore or a similar tool |
+
+On GitHub, click the file and then **Download raw file**. SHA-256 hashes for every build are in [`builds/README.md`](builds/README.md). Step-by-step instructions are below in [Install on a phone](#install-on-a-phone).
+
 ## Screenshots
 
 Real captures of the Android app on an Android 15 (API 35) emulator:
@@ -28,6 +38,7 @@ The captures show the emulator's virtual network (`10.0.2.0/24`) and host-side t
 |---|---|---|
 | Runtime | SwiftUI, iOS 17+ | Kotlin 2.0 + Jetpack Compose, Android 8.0+ (API 26+) |
 | Installable build | [`builds/Peek-1.3-unsigned.ipa`](builds/Peek-1.3-unsigned.ipa) | [`builds/Peek-1.3-android.apk`](builds/Peek-1.3-android.apk) |
+| Android project archive | — | [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) |
 | Source | `Peek/`, `PeekTests/`, `Peek.xcodeproj/` | `android/` |
 | Tests | 98 logic checks in `PeekTests/` | 23 JVM unit tests in `android/app/src/test/` |
 | Version | 1.3 (10) | 1.3 (10) |
@@ -46,11 +57,37 @@ The Android APK in `builds/` uses an **adaptive launcher icon**, so the radar ar
 
 ## Install on a phone
 
-**iOS (unsigned IPA):** use Sideloadly, AltStore or another sideloading tool with your own Apple ID. The IPA has no distribution certificate; a free developer certificate expires after 7 days and must be refreshed.
+### Android (APK)
 
-**Android:** copy `builds/Peek-1.3-android.apk` to the phone and open it. Allow installation from that source if Android asks. At first launch grant **Location** and **Nearby devices** for Wi-Fi; Bluetooth asks for **Nearby devices** again when you first open its tab. Notification permission is requested only when **New device alerts** is switched on. Android 8.0 or newer is required.
+1. **Download** [`builds/Peek-1.3-android.apk`](builds/Peek-1.3-android.apk) on the phone (or copy it from the computer by cable, Drive, Telegram, etc.).
+2. **Open the file** from Downloads or your file manager and tap **Install**. If Android asks, allow *Install unknown apps* for the browser or file manager you are using.
+3. If **Play Protect** shows the standard warning for apps installed outside the store, tap **More details → Install anyway**. This is not a Google Play build; it is installed manually.
+4. **First launch — permissions:** allow **Location** ("While using the app") and **Nearby devices** when asked, so Peek can scan the Wi-Fi. On some Android versions the prompt is worded *Nearby Wi-Fi devices*.
+5. Open the **Bluetooth** tab and allow **Nearby devices** there too; Android asks separately for Bluetooth scanning.
+6. Notification permission is requested only when you turn on **New device alerts** in **Settings**.
+7. **Try it:** Wi-Fi tab → **Scan** → tap a device for details → **Confirm**, **Rename**, notes or **Favourite** → **Security** and **Speed test**.
 
-The APK is signed with a local sideload key (`CN=Peek`) and is not a Google Play build. Play Protect may show the usual warning for apps installed from outside the store.
+Android **8.0 or newer** is required. The APK is signed with a local sideload key (`CN=Peek`) and is version **1.3 (10)**; it can be installed over an earlier build made with the same key.
+
+### iOS (unsigned IPA)
+
+1. **Download** [`builds/Peek-1.3-unsigned.ipa`](builds/Peek-1.3-unsigned.ipa) on a computer.
+2. Install **Sideloadly** or **AltStore** and connect the iPhone by cable. Drag the IPA into the tool and sign it with your own Apple ID. A free Apple ID works; the certificate expires after 7 days and must be refreshed.
+3. On the iPhone, trust the developer profile in **Settings → General → VPN & Device Management**. On iOS 16 and newer you may also have to turn on **Developer Mode** in **Settings → Privacy & Security**, then reconnect the phone.
+4. **First launch:** allow **Local Network** when asked. If you missed it, enable it in **Settings → Privacy & Security → Local Network → Peek**; without it the app cannot reach devices on your Wi-Fi.
+
+The IPA has no distribution certificate and is not an App Store build.
+
+### Android project archive
+
+[`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) is the complete Android project: Kotlin/Compose sources, resources, Gradle wrapper, README and unit tests. Unzip it, open the `android/` folder in Android Studio, or build it from a terminal:
+
+```bash
+cd android
+./gradlew :app:testDebugUnitTest :app:assembleDebug
+```
+
+> **Signing key inside:** the archive also contains `android/keystore/peek-sideload.jks` (alias `peek`, store and key password `peek-sideload`). It is the local sideload key used for the prebuilt APK, included so the owner can sign updates that install over it. Anyone who downloads the archive can sign APKs that Android accepts as updates to that installation. It is **not** a Google Play key, but keep it private if you plan to publish your own releases — or delete the keystore and generate your own key as described in [`android/README.md`](android/README.md). The plain `android/` source folder in this repository does not contain the keystore.
 
 ## What each platform lets Peek see
 
@@ -74,7 +111,7 @@ project.yml            XcodeGen spec for Peek.xcodeproj
 Tools/                 iOS build/test scripts, brand and Android icon generators
 Design/                Owner-supplied icon and mark artwork
 android/               Kotlin + Jetpack Compose Gradle project
-builds/                Prebuilt IPA + APK and their SHA-256 hashes
+builds/                Prebuilt IPA + APK, the Android project archive and SHA-256 hashes
 screenshots/           Captures and repository banner
 .github/workflows/     Unsigned IPA and Android debug APK workflows
 ```
@@ -102,7 +139,7 @@ Requires JDK 17+ and Android SDK platform 35 with build-tools 35.0.0. From `andr
 ./gradlew :app:assembleRelease
 ```
 
-The debug APK is signed automatically. The release APK is unsigned; `android/README.md` explains alignment, signing and the fact that the repo does not contain a private signing key. The Android launcher icons can be regenerated from the radar artwork with:
+The debug APK is signed automatically. The release APK is unsigned; `android/README.md` explains alignment and signing. The `android/` source folder does not contain a private signing key; the standalone [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) does, so the owner can rebuild signed updates (see [Android project archive](#android-project-archive)). The Android launcher icons can be regenerated from the radar artwork with:
 
 ```bash
 python3 Tools/generate-android-icons.py
