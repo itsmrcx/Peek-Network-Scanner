@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<path d="M40.81 30.29 A12.00 12.00 0 0 1 59.19 30.29" fill="none" stroke="#0A0A0A" stroke-width="6.4" stroke-linecap="round"/>
+<path d="M33.15 23.86 A22.00 22.00 0 0 1 66.85 23.86" fill="none" stroke="#0A0A0A" stroke-width="6.4" stroke-linecap="round"/>
+<path d="M25.49 17.43 A32.00 32.00 0 0 1 74.51 17.43" fill="none" stroke="#0A0A0A" stroke-width="6.4" stroke-linecap="round"/>
+<circle cx="50.00" cy="38.00" r="4.20" fill="#0A0A0A"/>
+<path fill-rule="evenodd" d="M10.00 68.00 C29.60 53.50 30.40 53.50 50 53.50 C69.60 53.50 70.40 53.50 90.00 68.00 C70.40 82.50 69.60 82.50 50 82.50 C30.40 82.50 29.60 82.50 10.00 68.00 Z M59.30 68.00 A9.30 9.30 0 1 0 40.70 68.00 A9.30 9.30 0 1 0 59.30 68.00 Z" fill="#0A0A0A"/>
+</svg>

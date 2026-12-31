@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+<defs>
+<radialGradient id="paper" cx="0.18" cy="0.12" r="0.95"><stop offset="0" stop-color="#FBFCFB"/><stop offset="0.55" stop-color="#F0F3F0"/><stop offset="1" stop-color="#E0E7E2"/></radialGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#paper)"/>
+<g transform="translate(97.00,155.10) scale(8.3)">
+<path d="M40.81 30.29 A12.00 12.00 0 0 1 59.19 30.29" fill="none" stroke="#0A0A0A" stroke-width="6.4" stroke-linecap="round"/>
+<path d="M33.15 23.86 A22.00 22.00 0 0 1 66.85 23.86" fill="none" stroke="#0A0A0A" stroke-width="6.4" stroke-linecap="round"/>
+<path d="M25.49 17.43 A32.00 32.00 0 0 1 74.51 17.43" fill="none" stroke="#0A0A0A" stroke-width="6.4" stroke-linecap="round"/>
+<circle cx="50.0" cy="38.0" r="4.2" fill="#0A0A0A"/>
+<path fill-rule="evenodd" d="M10.00 68.00 C29.60 53.50 30.40 53.50 50 53.50 C69.60 53.50 70.40 53.50 90.00 68.00 C70.40 82.50 69.60 82.50 50 82.50 C30.40 82.50 29.60 82.50 10.00 68.00 Z M59.3 68.0 A9.3 9.3 0 1 0 40.7 68.0 A9.3 9.3 0 1 0 59.3 68.0 Z" fill="#0A0A0A"/>
+</g>
+</svg>
