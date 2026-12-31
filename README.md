@@ -2,8 +2,6 @@
 
 **See who's on your Wi-Fi — and what's broadcasting around you.**
 
-[Română](README.ro.md)
-
 Peek is a native local-network scanner for **iOS and Android**. It discovers the devices on your Wi-Fi, reads the names and services they share, checks well-known open ports, finds nearby Bluetooth Low Energy gadgets, runs a Cloudflare speed test and turns the results into a simple security score.
 
 Both apps are written from scratch: SwiftUI on iOS and Kotlin + Jetpack Compose on Android. No account, no ads, no tracking. Device labels, notes, confirmations and speed-test history stay on the phone; the only outbound requests are the public-IP lookup and the Cloudflare speed test.
