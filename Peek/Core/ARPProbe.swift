@@ -10,7 +10,7 @@ import Darwin
 enum ARPProbe {
     /// Hardware addresses currently cached, keyed by IPv4 address ("AA:BB:CC:DD:EE:FF").
     static func entries() -> [String: String] {
-        var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, AF_INET, NET_RT_FLAGS, RTF_LLINFO]
+        var mib: [Int32] = [CTL_NET, PF_ROUTE, 0, AF_INET, NET_RT_FLAGS, RouteTable.flagLLInfo]
         var length = 0
         guard sysctl(&mib, UInt32(mib.count), nil, &length, nil, 0) == 0, length > 0 else { return [:] }
         var buffer = [UInt8](repeating: 0, count: length)
@@ -22,7 +22,7 @@ enum ARPProbe {
     /// six-byte link-layer address.
     static func parse(_ buffer: [UInt8], length: Int) -> [String: String] {
         var result: [String: String] = [:]
-        let headerSize = MemoryLayout<rt_msghdr>.size
+        let headerSize = MemoryLayout<RouteMessageHeader>.size
         let addressOffset = MemoryLayout<sockaddr_in>.offset(of: \.sin_addr) ?? 4
         let dataOffset = MemoryLayout<sockaddr_dl>.offset(of: \.sdl_data) ?? 8
         let limit = min(length, buffer.count)
@@ -30,11 +30,11 @@ enum ARPProbe {
             guard let base = raw.baseAddress else { return }
             var offset = 0
             while offset + headerSize <= limit {
-                let header = UnsafeRawPointer(base + offset).loadUnaligned(as: rt_msghdr.self)
+                let header = UnsafeRawPointer(base + offset).loadUnaligned(as: RouteMessageHeader.self)
                 let messageLength = Int(header.rtm_msglen)
                 guard messageLength > headerSize, offset + messageLength <= limit else { break }
                 defer { offset += messageLength }
-                guard header.rtm_version == UInt8(RTM_VERSION) else { continue }
+                guard header.rtm_version == RouteTable.version else { continue }
 
                 let destination = base + offset + headerSize
                 let sin = UnsafeRawPointer(destination).loadUnaligned(as: sockaddr_in.self)

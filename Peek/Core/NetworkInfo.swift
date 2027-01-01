@@ -1,6 +1,34 @@
 import Foundation
 import Darwin
 
+/// The first 36 bytes of the kernel's `struct rt_msghdr` (the part before `rtm_rmx`).
+/// The iOS SDK does not expose `rt_msghdr` or its RTF_*/RTA_* constants, but the kernel still
+/// uses this exact layout for routing-socket dumps on both iOS and macOS.
+struct RouteMessageHeader {
+    var rtm_msglen: UInt16 = 0
+    var rtm_version: UInt8 = 0
+    var rtm_type: UInt8 = 0
+    var rtm_index: UInt16 = 0
+    var rtm_flags: Int32 = 0
+    var rtm_addrs: Int32 = 0
+    var rtm_pid: Int32 = 0
+    var rtm_seq: Int32 = 0
+    var rtm_errno: Int32 = 0
+    var rtm_use: Int32 = 0
+    var rtm_inits: UInt32 = 0
+}
+
+/// Routing-table constants from `<net/route.h>`, repeated here so the code compiles on iOS.
+enum RouteTable {
+    static let version: UInt8 = 5
+    static let flagUp: Int32 = 0x1
+    static let flagGateway: Int32 = 0x2
+    static let flagLLInfo: Int32 = 0x400
+    static let addrDestination: Int32 = 0x1
+    static let addrGateway: Int32 = 0x2
+    static let addrNetmask: Int32 = 0x4
+}
+
 /// Reads the phone's local network setup: interface addresses, subnet, default gateway and DNS.
 enum NetworkInfo {
     struct Interface {
@@ -83,29 +111,24 @@ enum NetworkInfo {
         guard sysctl(&mib, UInt32(mib.count), nil, &length, nil, 0) == 0, length > 0 else { return nil }
         var buffer = [UInt8](repeating: 0, count: length)
         guard sysctl(&mib, UInt32(mib.count), &buffer, &length, nil, 0) == 0 else { return nil }
-        let headerSize = MemoryLayout<rt_msghdr>.size
+        let headerSize = MemoryLayout<RouteMessageHeader>.size
         var fallback: String?
         return buffer.withUnsafeBytes { raw -> String? in
             guard let base = raw.bindMemory(to: UInt8.self).baseAddress else { return nil }
             var offset = 0
             while offset + headerSize <= length {
-                let rtm = UnsafeRawPointer(base + offset).loadUnaligned(as: rt_msghdr.self)
+                let rtm = UnsafeRawPointer(base + offset).loadUnaligned(as: RouteMessageHeader.self)
                 let messageLength = Int(rtm.rtm_msglen)
                 guard messageLength > headerSize, offset + messageLength <= length else { break }
                 defer { offset += messageLength }
                 let flags = Int32(rtm.rtm_flags)
-                guard (flags & RTF_UP) != 0, (flags & RTF_GATEWAY) != 0 else { continue }
+                guard (flags & RouteTable.flagUp) != 0, (flags & RouteTable.flagGateway) != 0 else { continue }
                 let addresses = Int32(rtm.rtm_addrs)
                 var destination: String?
                 var gateway: String?
                 var netmask: String?
                 var cursor = offset + headerSize
-                // Routing-message address bits (net/route.h). Spelled out here because the iOS SDK
-                // does not export RTA_NETMASK, even though the kernel uses it in these dumps.
-                let rtaDst: Int32 = 0x1
-                let rtaGateway: Int32 = 0x2
-                let rtaNetmask: Int32 = 0x4
-                for (bit, slot) in [(rtaDst, 0), (rtaGateway, 1), (rtaNetmask, 2)] {
+                for (bit, slot) in [(RouteTable.addrDestination, 0), (RouteTable.addrGateway, 1), (RouteTable.addrNetmask, 2)] {
                     guard (addresses & bit) != 0 else { continue }
                     guard cursor + MemoryLayout<sockaddr>.size <= offset + messageLength else { break }
                     let sa = UnsafeRawPointer(base + cursor).assumingMemoryBound(to: sockaddr.self)
