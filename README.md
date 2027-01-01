@@ -10,13 +10,15 @@ Both apps are written from scratch: SwiftUI on iOS and Kotlin + Jetpack Compose 
 
 ## Download
 
+**[Open the latest release →](../../releases/latest)** to download the files as release assets, the same way as a normal app release. Every file listed below is attached to **Peek 1.3** (alongside the install guide), and GitHub also adds automatic **Source code (zip / tar.gz)** archives for the whole repository.
+
 | What | File | For |
 |---|---|---|
 | Android app, ready to install | [`builds/Peek-1.3-android.apk`](builds/Peek-1.3-android.apk) | Direct install on Android 8.0+ |
 | Android project, clean source | [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) | Opening the full Gradle project in Android Studio and building your own release |
 | iOS app, unsigned | [`builds/Peek-1.3-unsigned.ipa`](builds/Peek-1.3-unsigned.ipa) | Re-signing with Sideloadly, AltStore or a similar tool |
 
-On GitHub, click the file and then **Download raw file**. SHA-256 hashes for every build are in [`builds/README.md`](builds/README.md). Step-by-step instructions are below in [Install on a phone](#install-on-a-phone).
+The same files are in [`builds/`](builds/) (click a file, then **Download raw file**). SHA-256 hashes for every build are in [`builds/README.md`](builds/README.md). Step-by-step instructions are below in [Install on a phone](#install-on-a-phone) and in [`builds/Peek-1.3-install-guide.md`](builds/Peek-1.3-install-guide.md), which is also attached to the release.
 
 ## Screenshots
 
@@ -111,9 +113,9 @@ project.yml            XcodeGen spec for Peek.xcodeproj
 Tools/                 iOS build/test scripts, brand and Android icon generators
 Design/                Owner-supplied icon and mark artwork
 android/               Kotlin + Jetpack Compose Gradle project
-builds/                Prebuilt IPA + APK, the Android project archive and SHA-256 hashes
+builds/                Prebuilt IPA + APK, Android project archive, install guide, release notes and hashes
 screenshots/           Captures and repository banner
-.github/workflows/     Unsigned IPA and Android debug APK workflows
+.github/workflows/     Unsigned IPA, Android debug APK and GitHub Release workflows
 ```
 
 ## Build from source
@@ -146,6 +148,17 @@ python3 Tools/generate-android-icons.py
 ```
 
 The GitHub workflow runs the 23 JVM tests and uploads a debug APK artifact.
+
+### Publishing a release
+
+The **Publish release** workflow (`.github/workflows/release.yml`) creates the GitHub Release `v1.3` and attaches `Peek-1.3-android.apk`, `Peek-1.3-unsigned.ipa`, `Peek-1.3-android-project.zip` and `Peek-1.3-install-guide.md`, using `builds/RELEASE-NOTES.md` as the release description. Run it from **Actions → Publish release → Run workflow**, or push the tag:
+
+```bash
+git tag -a v1.3 -m "Peek 1.3"
+git push origin v1.3
+```
+
+Re-running the workflow updates the existing release and replaces its assets.
 
 ## Verification status
 

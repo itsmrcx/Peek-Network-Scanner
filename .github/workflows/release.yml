@@ -1,0 +1,48 @@
+name: Publish release
+
+# Creates (or updates) the GitHub Release v1.3 and attaches the prebuilt files, so the
+# repository sidebar shows a Releases section with direct downloads, like a normal app release.
+# Runs when the v1.3 tag is pushed, or manually from the Actions tab (Run workflow).
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v5
+
+      - name: Create or update the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v1.3
+          TITLE: Peek 1.3
+          TARGET: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          ASSETS=(
+            builds/Peek-1.3-android.apk
+            builds/Peek-1.3-unsigned.ipa
+            builds/Peek-1.3-android-project.zip
+            builds/Peek-1.3-install-guide.md
+          )
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; refreshing its assets and notes."
+            gh release upload "$TAG" "${ASSETS[@]}" --clobber
+            gh release edit "$TAG" --title "$TITLE" --notes-file builds/RELEASE-NOTES.md
+          else
+            gh release create "$TAG" "${ASSETS[@]}" \
+              --target "$TARGET" \
+              --title "$TITLE" \
+              --notes-file builds/RELEASE-NOTES.md
+          fi
+          gh release view "$TAG" --json url,assets \
+            --jq '.url, (.assets[] | "  \(.name)  \(.size) bytes")'

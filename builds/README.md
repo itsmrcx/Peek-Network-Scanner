@@ -5,8 +5,9 @@
 | `Peek-1.3-unsigned.ipa` | iOS 17+ | Unsigned; re-sign with Sideloadly, AltStore or a similar tool using your own Apple ID. |
 | `Peek-1.3-android.apk` | Android 8.0+ (API 26+) | Signed with the owner's private sideload key for direct installation. Not a Google Play build. |
 | `Peek-1.3-android-project.zip` | Android project | Clean Gradle project with sources, resources, tests and README. No signing key inside. |
+| `Peek-1.3-install-guide.md` | Install guide | Standalone copy of the install steps, platform limits and hashes; attached to the GitHub Release. |
 
-All are version **1.3 (10)**.
+All are version **1.3 (10)**. The three build files and the install guide are attached to the [GitHub Release `v1.3`](../../releases/tag/v1.3) by `.github/workflows/release.yml`; `RELEASE-NOTES.md` is the release description.
 
 SHA-256:
 
