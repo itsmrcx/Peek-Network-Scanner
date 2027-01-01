@@ -151,14 +151,9 @@ The GitHub workflow runs the 23 JVM tests and uploads a debug APK artifact.
 
 ### Publishing a release
 
-The **Publish release** workflow (`.github/workflows/release.yml`) creates the GitHub Release `v1.3` and attaches `Peek-1.3-android.apk`, `Peek-1.3-unsigned.ipa`, `Peek-1.3-android-project.zip` and `Peek-1.3-install-guide.md`, using `builds/RELEASE-NOTES.md` as the release description. Run it from **Actions → Publish release → Run workflow**, or push the tag:
+The **Publish release** workflow (`.github/workflows/release.yml`) creates the GitHub Release `v1.3` and attaches `Peek-1.3-android.apk`, `Peek-1.3-unsigned.ipa`, `Peek-1.3-android-project.zip` and `Peek-1.3-install-guide.md`, using `builds/RELEASE-NOTES.md` as the release description.
 
-```bash
-git tag -a v1.3 -m "Peek 1.3"
-git push origin v1.3
-```
-
-Re-running the workflow updates the existing release and replaces its assets.
+It runs automatically when a commit on `main` changes any file in `builds/` used by the release (or this workflow file), so a normal push from GitHub Desktop is enough. You can also run it by hand from **Actions → Publish release → Run workflow**. Re-running the workflow updates the existing release and replaces its assets; no git tag or terminal login is required.
 
 ## Verification status
 

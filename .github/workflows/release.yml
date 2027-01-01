@@ -2,12 +2,19 @@ name: Publish release
 
 # Creates (or updates) the GitHub Release v1.3 and attaches the prebuilt files, so the
 # repository sidebar shows a Releases section with direct downloads, like a normal app release.
-# Runs when the v1.3 tag is pushed, or manually from the Actions tab (Run workflow).
+# Runs automatically when the release files in builds/ (or this workflow) change on main,
+# or manually from the Actions tab (Run workflow). No terminal login or tag push is needed.
 
 on:
   push:
-    tags:
-      - "v*"
+    branches: [main]
+    paths:
+      - ".github/workflows/release.yml"
+      - "builds/Peek-1.3-android.apk"
+      - "builds/Peek-1.3-unsigned.ipa"
+      - "builds/Peek-1.3-android-project.zip"
+      - "builds/Peek-1.3-install-guide.md"
+      - "builds/RELEASE-NOTES.md"
   workflow_dispatch:
 
 permissions:
