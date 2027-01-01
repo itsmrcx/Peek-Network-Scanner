@@ -40,7 +40,7 @@ Android nu oferă aplicațiilor aceleași date ca iOS, așa că unele lucruri ar
 - Instalare curată pe emulator Android 15 (API 35), fluxul de permisiuni, scan Wi-Fi (4 dispozitive pe rețeaua emulatorului), căutare, detalii, Confirm, Favourite, notițe, redenumire, Forget, Security, Settings, Dark mode, permisiunea de notificări și resetarea.
 - Bluetooth: permisiunea Nearby devices, pornirea scanării automate, oprirea la trecerea în fundal, reluarea manuală cu Scan și oprirea cu Stop.
 - Speed test real către Cloudflare din emulator: rulare completă și istoric salvat.
-- `apksigner verify` și `zipalign -c 4` trec pe APK-ul din `dist`.
+- `apksigner verify` și `zipalign -c 4` trec pe APK-ul precompilat din `builds/`.
 
 ## Ce nu a fost verificat
 

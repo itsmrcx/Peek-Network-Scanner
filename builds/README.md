@@ -3,8 +3,8 @@
 | File | Platform | Notes |
 |---|---|---|
 | `Peek-1.3-unsigned.ipa` | iOS 17+ | Unsigned; re-sign with Sideloadly, AltStore or a similar tool using your own Apple ID. |
-| `Peek-1.3-android.apk` | Android 8.0+ (API 26+) | Signed with a local sideload key for direct installation. Not a Google Play build. |
-| `Peek-1.3-android-project.zip` | Android project | Complete Gradle project with sources, tests and the local sideload keystore, for rebuilding and signing updates. |
+| `Peek-1.3-android.apk` | Android 8.0+ (API 26+) | Signed with the owner's private sideload key for direct installation. Not a Google Play build. |
+| `Peek-1.3-android-project.zip` | Android project | Clean Gradle project with sources, resources, tests and README. No signing key inside. |
 
 All are version **1.3 (10)**.
 
@@ -12,19 +12,15 @@ SHA-256:
 
 ```text
 ed3bf0f5d614e530ca776554b24ce2a02158da7cc32e9c5f84ed1c06914ce149  Peek-1.3-android.apk
-9e77f0f370b306c34cddd35dabe1463a40f6a8702e8f82346d745d0734fd0ea2  Peek-1.3-android-project.zip
+46a79974f1bf3ec724837122f1b86893d3c6c54aecc79b81aceb28022e7edfba  Peek-1.3-android-project.zip
 367d2e431f15a4d2d3eb16aecf449f58420127816bb18d1bcba5a020ba654e76  Peek-1.3-unsigned.ipa
 ```
 
-The plain `android/` source folder in the repository does **not** contain a private signing key.
-The standalone `Peek-1.3-android-project.zip` does: it includes `android/keystore/peek-sideload.jks`
-(alias `peek`, store and key password `peek-sideload`), the local key used for the prebuilt APK.
-Anyone with the archive can sign APKs that Android accepts as updates to that installation. It is
-not a Google Play key; delete the keystore and create your own key if you publish your own builds
-(see `android/README.md`).
+Neither the `android/` source folder nor `Peek-1.3-android-project.zip` contains the private signing key
+used for the prebuilt APK. Rebuilding from source with `./gradlew :app:assembleDebug` produces a
+debug-signed APK that Android treats as a different app signature: uninstall the prebuilt Peek first
+(this removes its local labels, notes and history), or sign your own release with your own key as
+described in `android/README.md` and install that on a clean phone.
 
-Rebuilding the Android APK from the plain source folder produces a debug-signed APK; install it
-after uninstalling the prebuilt one, or sign it with your own release key.
-
-The iOS IPA on the repo's `main` branch can also be rebuilt through
-`.github/workflows/build-ipa.yml`; the Android workflow builds and tests a debug APK.
+The iOS IPA can be rebuilt through `.github/workflows/build-ipa.yml`; the Android workflow runs the
+23 JVM tests and uploads a debug APK artifact.

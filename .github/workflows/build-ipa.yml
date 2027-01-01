@@ -1,0 +1,32 @@
+name: Build unsigned IPA
+
+# Builds a test .ipa on a hosted Mac with Xcode, so no local Xcode is needed.
+# Start it from the Actions tab (Run workflow) or by pushing to main; download the .ipa
+# from the run's Artifacts section and install it with AltStore, Sideloadly or similar.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - name: Check out the project
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build unsigned IPA
+        run: bash Tools/build-ipa.sh
+
+      - name: Upload the IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Peek-unsigned-ipa
+          path: build/ipa/Peek-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

@@ -13,7 +13,7 @@ Both apps are written from scratch: SwiftUI on iOS and Kotlin + Jetpack Compose 
 | What | File | For |
 |---|---|---|
 | Android app, ready to install | [`builds/Peek-1.3-android.apk`](builds/Peek-1.3-android.apk) | Direct install on Android 8.0+ |
-| Android project, with the local sideload key | [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) | Opening the full Gradle project in Android Studio and signing your own builds |
+| Android project, clean source | [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) | Opening the full Gradle project in Android Studio and building your own release |
 | iOS app, unsigned | [`builds/Peek-1.3-unsigned.ipa`](builds/Peek-1.3-unsigned.ipa) | Re-signing with Sideloadly, AltStore or a similar tool |
 
 On GitHub, click the file and then **Download raw file**. SHA-256 hashes for every build are in [`builds/README.md`](builds/README.md). Step-by-step instructions are below in [Install on a phone](#install-on-a-phone).
@@ -38,7 +38,7 @@ The captures show the emulator's virtual network (`10.0.2.0/24`) and host-side t
 |---|---|---|
 | Runtime | SwiftUI, iOS 17+ | Kotlin 2.0 + Jetpack Compose, Android 8.0+ (API 26+) |
 | Installable build | [`builds/Peek-1.3-unsigned.ipa`](builds/Peek-1.3-unsigned.ipa) | [`builds/Peek-1.3-android.apk`](builds/Peek-1.3-android.apk) |
-| Android project archive | — | [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) |
+| Android project archive | — | [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) (clean source, no signing key) |
 | Source | `Peek/`, `PeekTests/`, `Peek.xcodeproj/` | `android/` |
 | Tests | 98 logic checks in `PeekTests/` | 23 JVM unit tests in `android/app/src/test/` |
 | Version | 1.3 (10) | 1.3 (10) |
@@ -87,7 +87,7 @@ cd android
 ./gradlew :app:testDebugUnitTest :app:assembleDebug
 ```
 
-> **Signing key inside:** the archive also contains `android/keystore/peek-sideload.jks` (alias `peek`, store and key password `peek-sideload`). It is the local sideload key used for the prebuilt APK, included so the owner can sign updates that install over it. Anyone who downloads the archive can sign APKs that Android accepts as updates to that installation. It is **not** a Google Play key, but keep it private if you plan to publish your own releases — or delete the keystore and generate your own key as described in [`android/README.md`](android/README.md). The plain `android/` source folder in this repository does not contain the keystore.
+The archive contains **no signing key**. The prebuilt APK was signed with the owner's private sideload key, which is not published. To sign your own release, generate your own key with `keytool` as described in [`android/README.md`](android/README.md). An APK signed with a different key cannot be installed over the prebuilt one — uninstall Peek first (this removes its local device labels, notes and history), or simply install the APK you built with your own key on a clean phone.
 
 ## What each platform lets Peek see
 
@@ -139,7 +139,7 @@ Requires JDK 17+ and Android SDK platform 35 with build-tools 35.0.0. From `andr
 ./gradlew :app:assembleRelease
 ```
 
-The debug APK is signed automatically. The release APK is unsigned; `android/README.md` explains alignment and signing. The `android/` source folder does not contain a private signing key; the standalone [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) does, so the owner can rebuild signed updates (see [Android project archive](#android-project-archive)). The Android launcher icons can be regenerated from the radar artwork with:
+The debug APK is signed automatically. The release APK is unsigned; `android/README.md` explains alignment and signing with your own key. Neither the `android/` source folder nor [`builds/Peek-1.3-android-project.zip`](builds/Peek-1.3-android-project.zip) contains the owner's private signing key. The Android launcher icons can be regenerated from the radar artwork with:
 
 ```bash
 python3 Tools/generate-android-icons.py
