@@ -100,7 +100,12 @@ enum NetworkInfo {
                 var gateway: String?
                 var netmask: String?
                 var cursor = offset + headerSize
-                for (bit, slot) in [(RTA_DST, 0), (RTA_GATEWAY, 1), (RTA_NETMASK, 2)] {
+                // Routing-message address bits (net/route.h). Spelled out here because the iOS SDK
+                // does not export RTA_NETMASK, even though the kernel uses it in these dumps.
+                let rtaDst: Int32 = 0x1
+                let rtaGateway: Int32 = 0x2
+                let rtaNetmask: Int32 = 0x4
+                for (bit, slot) in [(rtaDst, 0), (rtaGateway, 1), (rtaNetmask, 2)] {
                     guard (addresses & bit) != 0 else { continue }
                     guard cursor + MemoryLayout<sockaddr>.size <= offset + messageLength else { break }
                     let sa = UnsafeRawPointer(base + cursor).assumingMemoryBound(to: sockaddr.self)
